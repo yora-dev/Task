@@ -1,3 +1,15 @@
 spring:
   application:
     name: Task
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+  jwt:
+    secretKey: ${JWT_SECRET}
+    refreshTokenExpiration: 604800 #7day
+    accessTokenExpiration: 300 #5m
