@@ -1,0 +1,35 @@
+package com.manager.Task.mappers;
+
+import com.manager.Task.dtos.CategoryDto;
+import com.manager.Task.dtos.CreateCategoryDto;
+import com.manager.Task.entities.Category;
+import com.manager.Task.repositories.UserRepository;
+import lombok.AllArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@AllArgsConstructor
+public class CategoryMapper {
+	private UserRepository userRepository;
+
+	public Category toEntity(CreateCategoryDto dto) {
+		return Category
+				.builder()
+				.name(dto.getName())
+				.createdAt(LocalDateTime.now())
+				.user(userRepository.findById(dto.getUserId()).orElseThrow())
+				.build();
+	}
+
+	public CategoryDto toDto(Category category) {
+		return CategoryDto
+				.builder()
+				.id(category.getId())
+				.userId(category.getUser().getId())
+				.name(category.getName())
+				.createdAt(category.getCreatedAt())
+				.tasks(category.getTasks())
+				.build();
+	}
+
+}

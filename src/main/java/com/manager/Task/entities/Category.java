@@ -26,6 +26,9 @@ public class Category {
 	@Column(name = "created_at")
 	private LocalDateTime createdAt;
 
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
 	@OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
 	private List<Task> tasks;
 
