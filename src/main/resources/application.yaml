@@ -12,4 +12,4 @@ spring:
   jwt:
     secretKey: ${JWT_SECRET}
     refreshTokenExpiration: 604800 #7day
-    accessTokenExpiration: 300 #5m
+    accessTokenExpiration: 604800 #5m change it 300 later

@@ -1,5 +1,6 @@
 package com.manager.Task.controllers;
 
+import com.manager.Task.dtos.ApiResponse;
 import com.manager.Task.dtos.CategoryDto;
 import com.manager.Task.dtos.CreateCategoryDto;
 import com.manager.Task.dtos.UpdateCategoryDto;
@@ -7,6 +8,7 @@ import com.manager.Task.services.CategoryService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,29 +16,47 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/category")
+@Controller
 public class CategoryController {
 	private CategoryService categoryService;
 
 	@PostMapping("/create")
-	public ResponseEntity<CategoryDto> createCategory(@RequestBody CreateCategoryDto dto) {
-		return new ResponseEntity<>(categoryService.createCategory(dto), HttpStatus.CREATED);
+	public ResponseEntity<ApiResponse<CategoryDto>> createCategory(@RequestBody CreateCategoryDto dto) {
+		ApiResponse<CategoryDto> response = new ApiResponse<>(
+				true,
+				null,
+				categoryService.createCategory(dto));
+		return new ResponseEntity<>(response, HttpStatus.CREATED);
 	}
 
 	@GetMapping
-	public ResponseEntity<List<CategoryDto>> getUserCategory(@RequestParam Long userId) {
-		return ResponseEntity.ok(categoryService.getUserCategories(userId));
+	public ResponseEntity<ApiResponse<List<CategoryDto>>> getUserCategory(@RequestParam Long userId) {
+		ApiResponse<List<CategoryDto>> response = new ApiResponse<>(
+				true,
+				null,
+				categoryService.getUserCategories(userId));
+		return ResponseEntity.ok(response);
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<CategoryDto> getCategoryById(@PathVariable Long categoryId) {
-		return ResponseEntity.ok(categoryService.getCategoryById(categoryId));
+	public ResponseEntity<ApiResponse<CategoryDto>> getCategoryById(@PathVariable Long categoryId) {
+		ApiResponse<CategoryDto> response = new ApiResponse<>(
+				true,
+				null,
+				categoryService.getCategoryById(categoryId));
+		return ResponseEntity.ok(response);
 	}
 
 	@PutMapping("/update")
-	public ResponseEntity<CategoryDto> update(
+	public ResponseEntity<ApiResponse<CategoryDto>> update(
 			@RequestParam Long userId,
 			@RequestParam Long categoryId,
-			@RequestBody UpdateCategoryDto dto) {
-		return ResponseEntity.ok(categoryService.updateCategory(userId, categoryId, dto));
+			@RequestBody UpdateCategoryDto dto
+	) {
+		ApiResponse<CategoryDto> response = new ApiResponse<>(
+				true,
+				null,
+				categoryService.updateCategory(userId, categoryId, dto));
+		return ResponseEntity.ok(response);
 	}
 }

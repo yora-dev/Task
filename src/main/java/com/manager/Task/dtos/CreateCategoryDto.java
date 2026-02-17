@@ -1,15 +1,13 @@
 package com.manager.Task.dtos;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
-import java.time.LocalDateTime;
-
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 @Builder
 public class CreateCategoryDto {
-	@NotNull(message = "Name is required")
 	private String name;
 
 	@NotNull

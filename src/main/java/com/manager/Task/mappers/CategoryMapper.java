@@ -5,10 +5,12 @@ import com.manager.Task.dtos.CreateCategoryDto;
 import com.manager.Task.entities.Category;
 import com.manager.Task.repositories.UserRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
 @AllArgsConstructor
+@Component
 public class CategoryMapper {
 	private UserRepository userRepository;
 

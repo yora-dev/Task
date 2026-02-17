@@ -26,12 +26,15 @@ public class CategoryServiceImpl implements CategoryService {
 		User user = userRepository.findById(request.getUserId()).orElseThrow(
 				() -> new RuntimeException("User not found"));
 
-		if(categoryRepository.existsByUserIdCategoryName(request.getName(), request.getUserId())) {
-			Category category = categoryRepository.findByNameAndUserId(request.getName(), request.getUserId());
+		if(categoryRepository.existsByNameAndUserId(request.getName(), request.getUserId())) {
+			Category category = categoryRepository.findByNameAndUserId(request.getName(), request.getUserId()).get();
 			return categoryMapper.toDto(category);
 		}
 
 		Category category = categoryMapper.toEntity(request);
+		if(category.getName() == null) {
+			category.setName("Uncategorized");
+		}
 		categoryRepository.save(category);
 
 		return categoryMapper.toDto(category);
@@ -65,8 +68,12 @@ public class CategoryServiceImpl implements CategoryService {
 
 		Category category = categoryRepository.findByIdAndUserId(categoryId, userId).orElseThrow(
 				() -> new RuntimeException("Category not found for this user."));
+		if(dto.getName() == null) {
+			category.setName("Uncategorized");
+		} else {
+			category.setName(dto.getName());
+		}
 
-		category.setName(dto.getName());
 		category.setUpdatedAt(LocalDateTime.now());
 		categoryRepository.save(category);
 
