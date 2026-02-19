@@ -10,6 +10,8 @@ import com.manager.Task.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 @AllArgsConstructor
 public class TaskMapper {
@@ -24,8 +26,9 @@ public class TaskMapper {
 				.status(TaskStatus.TODO)
 				.priority(TaskPriority.MEDIUM)
 				.dueDate(dto.getDueDate())
+				.createdAt(LocalDateTime.now())
 				.user(userRepository.findById(dto.getUserId()).orElseThrow())
-				.category(categoryRepository.findById(dto.getCategoryId()).orElseThrow())
+				.category(categoryRepository.findByNameAndUserId(dto.getCategoryName(), dto.getUserId()).orElseThrow())
 				.build();
 	}
 

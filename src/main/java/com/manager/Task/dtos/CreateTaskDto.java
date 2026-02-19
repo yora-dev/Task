@@ -12,5 +12,7 @@ public class CreateTaskDto {
 	private TaskPriority priority;
 	private LocalDateTime dueDate;
 	private Long userId;
-	private Long categoryId;
+	private String categoryName;
 }
+
+
