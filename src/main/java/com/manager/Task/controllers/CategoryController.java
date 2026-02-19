@@ -38,7 +38,7 @@ public class CategoryController {
 		return ResponseEntity.ok(response);
 	}
 
-	@GetMapping("/{id}")
+	@GetMapping("/{categoryId}")
 	public ResponseEntity<ApiResponse<CategoryDto>> getCategoryById(@PathVariable Long categoryId) {
 		ApiResponse<CategoryDto> response = new ApiResponse<>(
 				true,

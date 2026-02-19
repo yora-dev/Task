@@ -35,6 +35,7 @@ public class CategoryServiceImpl implements CategoryService {
 		if(category.getName() == null) {
 			category.setName("Uncategorized");
 		}
+
 		categoryRepository.save(category);
 
 		return categoryMapper.toDto(category);
