@@ -14,5 +14,5 @@ public class CategoryDto {
 	private String name;
 	private Long userId;
 	private LocalDateTime createdAt;
-	private List<Task> tasks;
+	private List<TaskDto> tasks;
 }
