@@ -56,4 +56,11 @@ public class TaskServiceImpl implements TaskService {
 		var tasks = taskRepository.findByUserId(userId);
 		return tasks.stream().map(taskMapper::toDto).toList();
 	}
+
+	@Override
+	public TaskDto getTask(Long taskId) {
+		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
+
+		return taskMapper.toDto(task);
+	}
 }

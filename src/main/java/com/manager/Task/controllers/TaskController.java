@@ -45,4 +45,15 @@ public class TaskController {
 				taskService.getUserTasks(userId));
 		return ResponseEntity.ok(response);
 	}
+
+	@GetMapping("/{taskId}")
+	public ResponseEntity<ApiResponse<TaskDto>> getTask(@PathVariable Long taskId) {
+		ApiResponse<TaskDto> response = new ApiResponse<>(
+				true,
+				null,
+				taskService.getTask(taskId)
+		);
+
+		return ResponseEntity.ok(response);
+	}
 }

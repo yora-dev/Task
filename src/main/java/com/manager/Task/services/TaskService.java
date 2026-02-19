@@ -11,4 +11,5 @@ public interface TaskService {
 	TaskDto createTask(CreateTaskDto dto);
 	List<TaskDto> getCategoryTasks(Long userId, Long categoryId);
 	List<TaskDto> getUserTasks(Long userId);
+	TaskDto getTask(Long taskId);
 }
