@@ -24,10 +24,12 @@ public class Task {
 	@Column(name = "description")
 	private String description;
 
+	@Enumerated(EnumType.STRING)
 	@Column(name = "status")
 	private TaskStatus status;
 
 	@Column(name = "priority")
+	@Enumerated(EnumType.STRING)
 	private TaskPriority priority;
 
 	@Column(name = "due_date")
