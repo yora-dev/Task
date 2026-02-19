@@ -13,6 +13,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -38,9 +39,21 @@ public class TaskServiceImpl implements TaskService {
 		Category categoryA = categoryRepository.findByNameAndUserId(dto.getCategoryName(), dto.getUserId()).orElseThrow();
 
 		Task task = taskMapper.toEntity(dto);
-
 		taskRepository.save(task);
 
 		return taskMapper.toDto(task);
+	}
+
+	@Override
+	public List<TaskDto> getCategoryTasks(Long categoryId, Long userId) {
+		var tasks = taskRepository.findByCategoryIdAndUserId(categoryId, userId);
+		return tasks.stream().map(taskMapper::toDto).toList();
+	}
+
+	@Override
+	public List<TaskDto> getUserTasks(Long userId) {
+
+		var tasks = taskRepository.findByUserId(userId);
+		return tasks.stream().map(taskMapper::toDto).toList();
 	}
 }
