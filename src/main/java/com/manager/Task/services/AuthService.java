@@ -13,6 +13,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 
 @Service
 @AllArgsConstructor
@@ -66,4 +68,12 @@ public class AuthService {
 
 		return userMapper.toDto(user);
 	}
+
+	public boolean isAuthenticated(Long userIdFromRequest) {
+		var authentication = SecurityContextHolder.getContext().getAuthentication();
+		Long userId = (Long) authentication.getPrincipal();
+
+		return Objects.equals(userId, userIdFromRequest);
+	}
 }
+
