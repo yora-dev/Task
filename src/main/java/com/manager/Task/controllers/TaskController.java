@@ -56,4 +56,15 @@ public class TaskController {
 
 		return ResponseEntity.ok(response);
 	}
+
+	@PatchMapping("/update/{taskId}")
+	public ResponseEntity<ApiResponse<TaskDto>> updateTask(@PathVariable Long taskId, @RequestBody UpdateTaskDto dto) {
+		ApiResponse<TaskDto> response = new ApiResponse<>(
+				true,
+				null,
+				taskService.updateTask(taskId, dto)
+		);
+
+		return ResponseEntity.ok(response);
+	}
 }

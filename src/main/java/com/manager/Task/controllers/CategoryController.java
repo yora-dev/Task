@@ -20,7 +20,7 @@ import java.util.List;
 public class CategoryController {
 	private CategoryService categoryService;
 
-	@PostMapping("/create")
+	@PostMapping
 	public ResponseEntity<ApiResponse<CategoryDto>> createCategory(@RequestBody CreateCategoryDto dto) {
 		ApiResponse<CategoryDto> response = new ApiResponse<>(
 				true,
@@ -47,10 +47,10 @@ public class CategoryController {
 		return ResponseEntity.ok(response);
 	}
 
-	@PutMapping("/update")
+	@PatchMapping("/update/{categoryId}")
 	public ResponseEntity<ApiResponse<CategoryDto>> update(
 			@RequestParam Long userId,
-			@RequestParam Long categoryId,
+			@PathVariable Long categoryId,
 			@RequestBody UpdateCategoryDto dto
 	) {
 		ApiResponse<CategoryDto> response = new ApiResponse<>(

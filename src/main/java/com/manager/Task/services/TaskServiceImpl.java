@@ -2,6 +2,7 @@ package com.manager.Task.services;
 
 import com.manager.Task.dtos.CreateTaskDto;
 import com.manager.Task.dtos.TaskDto;
+import com.manager.Task.dtos.UpdateTaskDto;
 import com.manager.Task.entities.Category;
 import com.manager.Task.entities.Task;
 import com.manager.Task.entities.User;
@@ -23,6 +24,7 @@ public class TaskServiceImpl implements TaskService {
 	private UserRepository userRepository;
 	private CategoryRepository categoryRepository;
 	private TaskMapper taskMapper;
+	private AuthService authService;
 
 	@Override
 	public TaskDto createTask(CreateTaskDto dto) {
@@ -36,7 +38,8 @@ public class TaskServiceImpl implements TaskService {
 			categoryRepository.save(category);
 		}
 
-		Category categoryA = categoryRepository.findByNameAndUserId(dto.getCategoryName(), dto.getUserId()).orElseThrow();
+		Category category = categoryRepository.findByNameAndUserId(dto.getCategoryName(), dto.getUserId()).orElseThrow();
+		category.setUpdatedAt(LocalDateTime.now());
 
 		Task task = taskMapper.toEntity(dto);
 		taskRepository.save(task);
@@ -60,6 +63,41 @@ public class TaskServiceImpl implements TaskService {
 	@Override
 	public TaskDto getTask(Long taskId) {
 		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
+
+		return taskMapper.toDto(task);
+	}
+
+	@Override
+	public TaskDto updateTask(Long taskId, UpdateTaskDto dto) {
+
+		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
+
+		if(!authService.isAuthenticated(task.getUser().getId())) {
+			throw new RuntimeException("Unauthorized");
+		}
+		
+		if(dto.getTitle() != null) {
+			task.setTitle(dto.getTitle());
+		}
+
+		if(dto.getDescription() != null) {
+			task.setDescription(dto.getDescription());
+		}
+
+		if(dto.getStatus() != null) {
+			task.setStatus(dto.getStatus());
+		}
+
+		if(dto.getPriority() != null) {
+			task.setPriority(dto.getPriority());
+		}
+
+		if(dto.getDueDate() != null) {
+			task.setDueDate(dto.getDueDate());
+		}
+
+		task.setUpdatedAt(LocalDateTime.now());
+		taskRepository.save(task);
 
 		return taskMapper.toDto(task);
 	}
