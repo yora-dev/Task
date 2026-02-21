@@ -4,6 +4,7 @@ import com.manager.Task.dtos.CategoryDto;
 import com.manager.Task.dtos.CreateCategoryDto;
 import com.manager.Task.dtos.UpdateCategoryDto;
 import com.manager.Task.entities.Category;
+import com.manager.Task.entities.Task;
 import com.manager.Task.entities.User;
 import com.manager.Task.mappers.CategoryMapper;
 import com.manager.Task.repositories.CategoryRepository;
@@ -27,7 +28,7 @@ public class CategoryServiceImpl implements CategoryService {
 		User user = userRepository.findById(request.getUserId()).orElseThrow(
 				() -> new RuntimeException("User not found"));
 
-		if(!Objects.equals(user.getId(), userId)) {
+		if(!Objects.equals(request.getUserId(), userId)) {
 			throw new RuntimeException("Unauthorized");
 		}
 
@@ -86,5 +87,47 @@ public class CategoryServiceImpl implements CategoryService {
 		categoryRepository.save(category);
 
 		return categoryMapper.toDto(category);
+	}
+
+	@Override
+	public void deleteCategoryWithTasks(Long userId, Long categoryId) {
+		Category category = categoryRepository.findById(categoryId).orElseThrow(
+				() -> new RuntimeException("Category not found for this user."));
+
+		if(!Objects.equals(category.getUser().getId(), userId)) {
+			throw new RuntimeException("Unauthorized");
+		}
+
+		categoryRepository.delete(category);
+	}
+
+	@Override
+	public void deleteCategoryWithOutTasks(Long userId, Long categoryId) {
+		Category category = categoryRepository.findById(categoryId).orElseThrow(
+				() -> new RuntimeException("Category not found for this user."));
+
+		if(!Objects.equals(category.getUser().getId(), userId)) {
+			throw new RuntimeException("Unauthorized");
+		}
+
+		List<Task> tasks = category.getTasks();
+		Category uncategorized = categoryRepository.findByName("Uncategorized").orElse(null);
+
+		if(uncategorized == null) {
+			uncategorized = new Category();
+			uncategorized.setName("Uncategorized");
+			uncategorized.setUser(category.getUser());
+			uncategorized.setCreatedAt(LocalDateTime.now());
+			uncategorized.setTasks(tasks);
+			categoryRepository.save(uncategorized);
+		}
+
+		Category finalUncategorized1 = uncategorized;
+		tasks.forEach((task) -> finalUncategorized1.getTasks().add(task));
+
+		categoryRepository.save(uncategorized);
+
+		categoryRepository.delete(category);
+
 	}
 }

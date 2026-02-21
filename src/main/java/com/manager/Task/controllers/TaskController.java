@@ -1,7 +1,6 @@
 package com.manager.Task.controllers;
 
 import com.manager.Task.dtos.*;
-import com.manager.Task.entities.User;
 import com.manager.Task.services.TaskService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,28 +21,28 @@ public class TaskController {
 	private TaskService taskService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse<TaskDto>> createTask(@AuthenticationPrincipal User user, @RequestBody CreateTaskDto dto) {
+	public ResponseEntity<ApiResponse<TaskDto>> createTask(@AuthenticationPrincipal Long userId, @RequestBody CreateTaskDto dto) {
 		ApiResponse<TaskDto> response = new ApiResponse<>(
 				true,
 				null,
-				taskService.createTask(user.getId(), dto)
+				taskService.createTask(userId, dto)
 		);
 
 		return new ResponseEntity<>(response ,HttpStatus.CREATED);
 	}
 
 	@GetMapping
-	public ResponseEntity<ApiResponse<List<TaskDto>>> getCategoryTasks(@RequestParam Long categoryId, @AuthenticationPrincipal User user) {
+	public ResponseEntity<ApiResponse<List<TaskDto>>> getCategoryTasks(@RequestParam Long categoryId, @AuthenticationPrincipal Long userId) {
 		ApiResponse<List<TaskDto>> response = new ApiResponse<>(
 				true,
 				null,
-				taskService.getCategoryTasks(categoryId, user.getId()));
+				taskService.getCategoryTasks(categoryId, userId));
 		return ResponseEntity.ok(response);
  	}
 
 	 @GetMapping("/user")
-	 public ResponseEntity<ApiResponse<List<TaskDto>>> getUserTasks(@RequestParam Long userId, @AuthenticationPrincipal User user) {
-		if(!Objects.equals(user.getId(), userId)) {
+	 public ResponseEntity<ApiResponse<List<TaskDto>>> getUserTasks(@RequestParam Long userId, @AuthenticationPrincipal Long userIdFromToken) {
+		if(!Objects.equals(userIdFromToken, userId)) {
 			return new ResponseEntity<>(new ApiResponse<>(false, Collections.singletonList("Unauthorize"), null), HttpStatus.FORBIDDEN);
 		}
 		ApiResponse<List<TaskDto>> response = new ApiResponse<>(
@@ -54,30 +53,30 @@ public class TaskController {
 	}
 
 	@GetMapping("/{taskId}")
-	public ResponseEntity<ApiResponse<TaskDto>> getTask(@AuthenticationPrincipal User user, @PathVariable Long taskId) {
+	public ResponseEntity<ApiResponse<TaskDto>> getTask(@AuthenticationPrincipal Long userId, @PathVariable Long taskId) {
 		ApiResponse<TaskDto> response = new ApiResponse<>(
 				true,
 				null,
-				taskService.getTask(user.getId(), taskId)
+				taskService.getTask(userId, taskId)
 		);
 
 		return ResponseEntity.ok(response);
 	}
 
 	@PatchMapping("/update/{taskId}")
-	public ResponseEntity<ApiResponse<TaskDto>> updateTask(@AuthenticationPrincipal User user,  @PathVariable Long taskId, @RequestBody UpdateTaskDto dto) {
+	public ResponseEntity<ApiResponse<TaskDto>> updateTask(@AuthenticationPrincipal Long userId,  @PathVariable Long taskId, @RequestBody UpdateTaskDto dto) {
 		ApiResponse<TaskDto> response = new ApiResponse<>(
 				true,
 				null,
-				taskService.updateTask(user.getId(), taskId, dto)
+				taskService.updateTask(userId, taskId, dto)
 		);
 
 		return ResponseEntity.ok(response);
 	}
 
 	@DeleteMapping
-	public ResponseEntity<Void> deleteTask(@AuthenticationPrincipal User user, @RequestParam Long taskId) {
-		taskService.deleteTask(user.getId(), taskId);
+	public ResponseEntity<Void> deleteTask(@AuthenticationPrincipal Long userId, @PathVariable Long taskId) {
+		taskService.deleteTask(userId, taskId);
 		return ResponseEntity.noContent().build();
 	}
 }

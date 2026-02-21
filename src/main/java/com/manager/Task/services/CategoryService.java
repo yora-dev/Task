@@ -17,4 +17,7 @@ public interface CategoryService {
 
 	CategoryDto updateCategory(Long userId, Long categoryId, UpdateCategoryDto dto);
 
+	void deleteCategoryWithTasks(Long userId, Long categoryId);
+	void deleteCategoryWithOutTasks(Long userId, Long categoryId);
+
 }
