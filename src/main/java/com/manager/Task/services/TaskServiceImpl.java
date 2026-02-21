@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @AllArgsConstructor
@@ -24,10 +25,9 @@ public class TaskServiceImpl implements TaskService {
 	private UserRepository userRepository;
 	private CategoryRepository categoryRepository;
 	private TaskMapper taskMapper;
-	private AuthService authService;
 
 	@Override
-	public TaskDto createTask(CreateTaskDto dto) {
+	public TaskDto createTask(Long userId, CreateTaskDto dto) {
 		User user = userRepository.findById(dto.getUserId()).orElseThrow(() -> new RuntimeException("User not found."));
 
 		if (!categoryRepository.existsByNameAndUserId(dto.getCategoryName(), dto.getUserId())) {
@@ -42,6 +42,7 @@ public class TaskServiceImpl implements TaskService {
 		category.setUpdatedAt(LocalDateTime.now());
 
 		Task task = taskMapper.toEntity(dto);
+		task.setUser(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found.")));
 		taskRepository.save(task);
 
 		return taskMapper.toDto(task);
@@ -61,18 +62,21 @@ public class TaskServiceImpl implements TaskService {
 	}
 
 	@Override
-	public TaskDto getTask(Long taskId) {
+	public TaskDto getTask(Long userId, Long taskId) {
 		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
+		if(!Objects.equals(userId, task.getUser().getId())) {
+			throw new RuntimeException("Unauthorized");
+		}
 
 		return taskMapper.toDto(task);
 	}
 
 	@Override
-	public TaskDto updateTask(Long taskId, UpdateTaskDto dto) {
+	public TaskDto updateTask(Long userId, Long taskId, UpdateTaskDto dto) {
 
 		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
 
-		if(!authService.isAuthenticated(task.getUser().getId())) {
+		if(!Objects.equals(userId, task.getUser().getId())) {
 			throw new RuntimeException("Unauthorized");
 		}
 		

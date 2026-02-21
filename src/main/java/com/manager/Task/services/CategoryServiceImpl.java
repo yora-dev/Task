@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @AllArgsConstructor
@@ -22,9 +23,13 @@ public class CategoryServiceImpl implements CategoryService {
 	private CategoryRepository categoryRepository;
 
 	@Override
-	public CategoryDto createCategory(CreateCategoryDto request) {
+	public CategoryDto createCategory(Long userId, CreateCategoryDto request) {
 		User user = userRepository.findById(request.getUserId()).orElseThrow(
 				() -> new RuntimeException("User not found"));
+
+		if(!Objects.equals(user.getId(), userId)) {
+			throw new RuntimeException("Unauthorized");
+		}
 
 		if(categoryRepository.existsByNameAndUserId(request.getName(), request.getUserId())) {
 			Category category = categoryRepository.findByNameAndUserId(request.getName(), request.getUserId()).get();
@@ -55,10 +60,12 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
-	public CategoryDto getCategoryById(Long categoryId) {
+	public CategoryDto getCategoryById(Long userId, Long categoryId) {
 		Category category = categoryRepository.findById(categoryId).orElseThrow(
 				() -> new RuntimeException("Category not found."));
-
+		if(!Objects.equals(userId, category.getUser().getId())) {
+			throw new RuntimeException("Unauthorized");
+		}
 		return categoryMapper.toDto(category);
 	}
 

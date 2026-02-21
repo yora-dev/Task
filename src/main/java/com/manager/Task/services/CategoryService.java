@@ -9,11 +9,11 @@ import java.util.List;
 
 @Service
 public interface CategoryService {
-	CategoryDto createCategory(CreateCategoryDto request);
+	CategoryDto createCategory(Long userId, CreateCategoryDto request);
 
 	List<CategoryDto> getUserCategories(Long userId);
 
-	CategoryDto getCategoryById(Long categoryId);
+	CategoryDto getCategoryById(Long userId, Long categoryId);
 
 	CategoryDto updateCategory(Long userId, Long categoryId, UpdateCategoryDto dto);
 

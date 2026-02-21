@@ -9,9 +9,9 @@ import java.util.List;
 
 @Service
 public interface TaskService {
-	TaskDto createTask(CreateTaskDto dto);
+	TaskDto createTask(Long userId, CreateTaskDto dto);
 	List<TaskDto> getCategoryTasks(Long userId, Long categoryId);
 	List<TaskDto> getUserTasks(Long userId);
-	TaskDto getTask(Long taskId);
-	TaskDto updateTask(Long taskId, UpdateTaskDto dto);
+	TaskDto getTask(Long userId, Long taskId);
+	TaskDto updateTask(Long userId, Long taskId, UpdateTaskDto dto);
 }
