@@ -37,7 +37,7 @@ public class CategoryServiceImpl implements CategoryService {
 		}
 
 		Category category = categoryMapper.toEntity(request);
-		if(category.getName() == null) {
+		if(category.getName() == null || category.getName().isEmpty()) {
 			category.setName("Uncategorized");
 		}
 

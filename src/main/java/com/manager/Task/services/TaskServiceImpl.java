@@ -32,7 +32,13 @@ public class TaskServiceImpl implements TaskService {
 
 		if (!categoryRepository.existsByNameAndUserId(dto.getCategoryName(), dto.getUserId())) {
 			Category category = new Category();
-			category.setName(dto.getCategoryName());
+
+			if(dto.getCategoryName() == null || dto.getCategoryName().isEmpty()) {
+				category.setName("Uncategorized");
+			} else {
+				category.setName(dto.getCategoryName());
+			}
+
 			category.setCreatedAt(LocalDateTime.now());
 			category.setUser(userRepository.findById(dto.getUserId()).get());
 			categoryRepository.save(category);
