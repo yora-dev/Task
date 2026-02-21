@@ -74,4 +74,10 @@ public class TaskController {
 
 		return ResponseEntity.ok(response);
 	}
+
+	@DeleteMapping
+	public ResponseEntity<Void> deleteTask(@AuthenticationPrincipal User user, @RequestParam Long taskId) {
+		taskService.deleteTask(user.getId(), taskId);
+		return ResponseEntity.noContent().build();
+	}
 }

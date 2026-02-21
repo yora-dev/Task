@@ -70,9 +70,7 @@ public class TaskServiceImpl implements TaskService {
 	@Override
 	public TaskDto getTask(Long userId, Long taskId) {
 		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
-		if(!Objects.equals(userId, task.getUser().getId())) {
-			throw new RuntimeException("Unauthorized");
-		}
+		isAuthenticated(userId, task);
 
 		return taskMapper.toDto(task);
 	}
@@ -82,15 +80,13 @@ public class TaskServiceImpl implements TaskService {
 
 		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
 
-		if(!Objects.equals(userId, task.getUser().getId())) {
-			throw new RuntimeException("Unauthorized");
-		}
+		isAuthenticated(userId, task);
 		
-		if(dto.getTitle() != null) {
+		if(dto.getTitle() != null || dto.getTitle().isBlank()) {
 			task.setTitle(dto.getTitle());
 		}
 
-		if(dto.getDescription() != null) {
+		if(dto.getDescription() != null || dto.getDescription().isBlank()) {
 			task.setDescription(dto.getDescription());
 		}
 
@@ -110,5 +106,20 @@ public class TaskServiceImpl implements TaskService {
 		taskRepository.save(task);
 
 		return taskMapper.toDto(task);
+	}
+
+	@Override
+	public void deleteTask(Long userId, Long taskId) {
+		Task task = taskRepository.findById(taskId).orElseThrow(() -> new RuntimeException("Task not found."));
+
+		isAuthenticated(userId, task);
+
+		taskRepository.delete(task);
+	}
+
+	private static void isAuthenticated(Long userId, Task task) {
+		if (!Objects.equals(task.getUser().getId(), userId)) {
+			throw new RuntimeException("Unauthorized");
+		}
 	}
 }
