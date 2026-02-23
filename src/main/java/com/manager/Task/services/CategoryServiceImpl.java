@@ -8,6 +8,7 @@ import com.manager.Task.entities.Task;
 import com.manager.Task.entities.User;
 import com.manager.Task.mappers.CategoryMapper;
 import com.manager.Task.repositories.CategoryRepository;
+import com.manager.Task.repositories.TaskRepository;
 import com.manager.Task.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class CategoryServiceImpl implements CategoryService {
 	private UserRepository userRepository;
 	private CategoryMapper categoryMapper;
 	private CategoryRepository categoryRepository;
+	private TaskRepository taskRepository;
 
 	@Override
 	public CategoryDto createCategory(Long userId, CreateCategoryDto request) {
@@ -98,6 +100,7 @@ public class CategoryServiceImpl implements CategoryService {
 			throw new RuntimeException("Unauthorized");
 		}
 
+
 		categoryRepository.delete(category);
 	}
 
@@ -106,24 +109,29 @@ public class CategoryServiceImpl implements CategoryService {
 		Category category = categoryRepository.findById(categoryId).orElseThrow(
 				() -> new RuntimeException("Category not found for this user."));
 
+		if(Objects.equals(category.getName(), "Uncategorized")) {
+			throw new RuntimeException("Cannot delete Uncategorized category.");
+		}
+
 		if(!Objects.equals(category.getUser().getId(), userId)) {
 			throw new RuntimeException("Unauthorized");
 		}
 
-		List<Task> tasks = category.getTasks();
-		Category uncategorized = categoryRepository.findByName("Uncategorized").orElse(null);
+		List<Task> tasks = taskRepository.findByCategoryId(categoryId);
+		Category uncategorized = categoryRepository.findByName("Uncategorized")
+				.orElseGet(() -> {
+					Category newCategory = new Category();
+					newCategory.setName("Uncategorized");
+					newCategory.setUser(category.getUser());
+					newCategory.setCreatedAt(LocalDateTime.now());
+					categoryRepository.save(newCategory);
+					return newCategory;
+				});
 
-		if(uncategorized == null) {
-			uncategorized = new Category();
-			uncategorized.setName("Uncategorized");
-			uncategorized.setUser(category.getUser());
-			uncategorized.setCreatedAt(LocalDateTime.now());
-			uncategorized.setTasks(tasks);
-			categoryRepository.save(uncategorized);
+		for(Task task : tasks) {
+			task.setCategory(uncategorized);
+			taskRepository.save(task);
 		}
-
-		Category finalUncategorized1 = uncategorized;
-		tasks.forEach((task) -> finalUncategorized1.getTasks().add(task));
 
 		categoryRepository.save(uncategorized);
 

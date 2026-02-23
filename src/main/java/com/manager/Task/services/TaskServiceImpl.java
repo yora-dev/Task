@@ -82,11 +82,11 @@ public class TaskServiceImpl implements TaskService {
 
 		isAuthenticated(userId, task);
 		
-		if(dto.getTitle() != null || dto.getTitle().isBlank()) {
+		if(dto.getTitle() != null ) {
 			task.setTitle(dto.getTitle());
 		}
 
-		if(dto.getDescription() != null || dto.getDescription().isBlank()) {
+		if(dto.getDescription() != null) {
 			task.setDescription(dto.getDescription());
 		}
 

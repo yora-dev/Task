@@ -29,7 +29,7 @@ public class Category {
 	@Column(name = "updated_at")
 	private LocalDateTime updatedAt;
 
-	@OneToMany(mappedBy = "category", cascade = CascadeType.PERSIST)
+	@OneToMany(mappedBy = "category", cascade = CascadeType.PERSIST, orphanRemoval = true)
 	private List<Task> tasks;
 
 	@ManyToOne
